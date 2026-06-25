@@ -58,7 +58,6 @@ macx {
     HEADERS += customhid.h \
                hid/inc/hidapi.h
     DESTDIR = ../../Binary/mac
-#    ICON = $${PWD}/images/press_mac.icns
 }
 
 win32 {
@@ -67,7 +66,6 @@ win32 {
     HEADERS += customhid.h \
                hid/inc/hidapi.h
     DESTDIR = ../../Binary/windows
-#    RC_ICONS += $$PWD/images/pressure.ico
 }
 
 # Default rules for deployment.
