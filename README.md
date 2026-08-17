@@ -9,7 +9,7 @@ Data exchange between the lower and upper levels is carried out via USB (Custom 
 ## Supported MCU
 STM32F103 Series Microcontrollers (ARM Cortex M3).
 ## Supported OS
-Tested on macOS 26, Windows 11, Linux, Android 9+.
+Tested on macOS 26, Windows 11, Linux, Android 9+. \
 The application for various operating systems can be downloaded from the Releases page.
 ## Supported 1-Wire devices
 Supported 1-Wire devices:\
