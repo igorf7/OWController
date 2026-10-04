@@ -49,6 +49,7 @@ linux:!android {
                hid/src/linux/hid.c
     HEADERS += customhid.h \
                hid/inc/hidapi.h
+    LIBS += -ludev
     DESTDIR = ../../Binary/linux
 }
 
