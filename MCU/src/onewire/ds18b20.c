@@ -72,7 +72,7 @@ bool DS18B20_ReadScratchpad(DS18B20_t *mem)
     }
     
     mem->value = (float)temperature * 0.0625f;
-    if (sign != 0) mem->value *= (-1);
+    if (sign != 0) mem->value *= (-1.0f);
     
     return true;
 }

@@ -92,7 +92,7 @@ uint8_t OW_Reset(void)
 	status = GPIOB->IDR & GPIO_IDR_IDR11;
 	WaitMicrosec(500);
 	
-	return (status ? 1 : 0);
+	return (status ? 0 : 1);
 }
 
 /*!
@@ -136,12 +136,6 @@ bool OW_SearchRom(uint8_t *address)
     if (!LastDeviceFlag) {
 		OW_Reset();
 		OW_WriteByte(OW_SEARCH_ROM_CMD);
-//        if (OW_Reset() != 0) {
-//            LastDeviceFlag = false;
-//            LastDiscrepancy = 0;
-//            return false;
-//        }
-//        OW_WriteByte(OW_SEARCH_ROM_CMD);
     }
     
     do {
