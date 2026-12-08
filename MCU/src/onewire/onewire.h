@@ -23,10 +23,10 @@
 #define OW_READ_ROM_CMD                0x33
 #define OW_MATCH_ROM_CMD               0x55
 #define OW_SKIP_ROM_CMD                0xCC
-#define OW_SEARCH_ROM_CMD              0xF0
-#define OW_CONVERT_CMD                 0x44
+#define OW_SEARCHROM_CMD	0xF0
+#define OW_CONVERT_CMD      0x44
 
-#define OW_ROM_SIZE                    8U
+#define OW_ROM_SIZE			8U
 
 typedef struct {
     uint64_t address;
@@ -56,7 +56,7 @@ static const uint8_t crc8_table[] = {
 void OW_InitBus(void);
 uint8_t OW_ReadByte(void);
 void OW_WriteByte(uint8_t dt);
-uint8_t OW_Reset(void);
+bool OW_Reset(void);
 void OW_SkipRom(void);
 void OW_MatchRom(uint8_t *address);
 bool OW_SearchRom(uint8_t *address);

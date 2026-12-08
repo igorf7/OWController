@@ -43,11 +43,11 @@ static void OW_WriteBit(uint8_t w_bit)
  */
 void OW_InitBus(void)
 {
-	GPIO_DeInit(GPIOB);
+	/* Do not reset the whole port: PB2 is used by the LED */
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);
+	GPIOB->CRH &= ~(GPIO_CRH_MODE11 | GPIO_CRH_CNF11);
 	GPIOB->CRH |= GPIO_CRH_MODE11;
 	GPIOB->CRH |= GPIO_CRH_CNF11_0;
-	GPIOB->CRH &= ~GPIO_CRH_CNF11_1;
 	
 	Tim2Init();
 }
@@ -82,7 +82,7 @@ void OW_WriteByte(uint8_t data)
  \brief Performs the RESET function on the 1-Wire bus
  \retval operation status
  */
-uint8_t OW_Reset(void)
+bool OW_Reset(void)
 {
 	uint16_t status;
 	GPIOB->ODR &= ~GPIO_ODR_ODR11;
@@ -92,7 +92,7 @@ uint8_t OW_Reset(void)
 	status = GPIOB->IDR & GPIO_IDR_IDR11;
 	WaitMicrosec(500);
 	
-	return (status ? 0 : 1);
+	return (status ? false : true);
 }
 
 /*!
@@ -135,7 +135,7 @@ bool OW_SearchRom(uint8_t *address)
     
     if (!LastDeviceFlag) {
 		OW_Reset();
-		OW_WriteByte(OW_SEARCH_ROM_CMD);
+		OW_WriteByte(OW_SEARCHROM_CMD);
     }
     
     do {

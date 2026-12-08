@@ -7,10 +7,9 @@
 
 /* Task queue */
 static QueueItem_t TaskQueue[TASK_QUEUE_SIZE];
-/* Queue write pointer */
-static QueueItem_t* writePointer = NULL;
-/* Queue read pointer */
-static QueueItem_t* readPointer = NULL;
+/* Queue pointers are shared between the ISR (PutTask) and the main loop */
+static QueueItem_t *volatile writePointer = NULL;
+static QueueItem_t *volatile readPointer = NULL;
 /* Pointer to background task */
 static void (*BackgroundTask)(void);
 
@@ -27,9 +26,8 @@ void InitTaskSheduler(void (*callback)(void))
     for(i = 0; i < TASK_QUEUE_SIZE; i++) {
 		TaskQueue[i].taskfunc = NULL;
 		TaskQueue[i].argument = NULL;
-		TaskQueue[i].next = &TaskQueue[i+1];
+		TaskQueue[i].next = &TaskQueue[(i + 1) % TASK_QUEUE_SIZE];
 	}
-	TaskQueue[TASK_QUEUE_SIZE-1].next = &TaskQueue[0]; // loop the queue
 	writePointer = readPointer = &TaskQueue[0]; // initialize pointers
 }
 
@@ -40,14 +38,21 @@ void InitTaskSheduler(void (*callback)(void))
  */
 void PutTask(void (*task)(void*), void *arg)
 {
-__disable_irq();
+	uint32_t primask = __get_PRIMASK();
+
+	__disable_irq();
 	writePointer->taskfunc = task;
 	writePointer->argument = arg;
 	writePointer = writePointer->next;
 	if (writePointer == readPointer) {
-		readPointer = readPointer->next; // queue overflow control
+		/* Queue overflow: drop the oldest task. The owner of its argument
+		   is responsible for releasing it - the scheduler does not know
+		   how to free an opaque pointer. */
+		readPointer = readPointer->next;
 	}
-__enable_irq();
+	if (!primask) {
+		__enable_irq();
+	}
 }
 
 /*!
@@ -55,11 +60,33 @@ __enable_irq();
  */
 void RunTaskSheduler(void)
 {
+    void (*task)(void*) = NULL;
+    void *arg = NULL;
+    uint32_t primask;
+
+    primask = __get_PRIMASK();
+    __disable_irq();
+
     if (writePointer == readPointer) { // checks the task queue is empty or not
+        if (!primask) {
+            __enable_irq();
+        }
         BackgroundTask();  // run backgroud task
+        return;
     }
-    else {
-        readPointer->taskfunc(readPointer->argument); // run active task from queue
-        readPointer = readPointer->next; // moves the pointer to the next task
+
+    /* Take the item and advance the pointer atomically, so PutTask() cannot
+       race with the advance while the task itself runs outside the critical
+       section. */
+    task = readPointer->taskfunc;
+    arg = readPointer->argument;
+    readPointer = readPointer->next;
+
+    if (!primask) {
+        __enable_irq();
+    }
+
+    if (task != NULL) {
+        task(arg);
     }
 }

@@ -19,7 +19,7 @@
 /* Structure of the task queue item */
 typedef struct {
     void (*taskfunc)(void*); // task function pointer
-    void *argument; // task function argument
+    void *argument; // task function argument pointer
     void *next; // pointer to the next item in the queue
 } QueueItem_t;
 
